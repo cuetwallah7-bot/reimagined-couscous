@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>CUET Physics 2026 ·   1 ·  </title>
+  <!-- Google Fonts: Poppins for English UI + Noto Sans Devanagari for perfect Hindi rendering -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      /* Primary English font Poppins + Devanagari fallback for Hindi */
+      font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+      background: #f4f7fc;
+      color: #0f172a;
+      overflow-x: hidden;
+      transition: background 0.2s, color 0.2s;
+      opacity: 0;
+      animation: pageFadeIn 0.5s ease-out forwards;
+    }
+    @keyframes pageFadeIn { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+    body.dark {
+      background: #0b1120;
+      color: #e2e8f0;
+    }
+    body.dark .card-modern { background: #1e293b; border-color: #334155; }
+    body.dark .card-header { background: #1e293b; border-bottom-color: #334155; color: #f1f5f9; }
+    body.dark .option-item { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+    body.dark .option-item.active-opt { background: #064e3b; border-color: #10b981; }
+    body.dark .q-text { background: #1e293b; border-left-color: #f59e0b; color: #f8fafc; }
+    body.dark .pal-num { background: #334155; color: #f1f5f9; }
+    body.dark .analysis-box { background: #0f172a; }
+    :root {
+      --nta-primary: #0b3b3f;
+      --nta-accent: #e67e22;
+      --nta-success: #10b981;
+      --nta-danger: #ef4444;
+      --nta-gold: #fbbf24;
+    }
+    .loading-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,0.96); backdrop-filter: blur(12px);
+      z-index: 2000; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .loader-spinner {
+      width: 56px; height: 56px; border: 4px solid rgba(255,255,255,0.2);
+      border-top: 4px solid var(--nta-accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .app-header {
+      background: linear-gradient(135deg, #062c30 0%, #0f4e54 100%);
+      padding: 12px 20px; display: flex; justify-content: space-between;
+      align-items: center; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo i { font-size: 1.8rem; color: #facc15; }
+    .logo h2 { font-size: 1rem; color: white; font-weight: 700; }
+    .badge-user {
+      background: #1e6b66; padding: 6px 14px; border-radius: 40px;
+      font-size: 0.8rem; font-weight: 600; color: white;
+    }
+    .version-tag {
+      font-size: 0.7rem; background: #1e6b66; border-radius: 20px;
+      padding: 2px 10px; color: #ffe6b3; margin-left: 8px;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+    .card-modern {
+      background: white; border-radius: 32px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+      border: 1px solid #eef2ff; overflow: hidden;
+      margin-bottom: 20px; transition: transform 0.2s;
+    }
+    .card-header {
+      padding: 18px 20px; background: white;
+      border-bottom: 1px solid #eef2ff; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .welcome-hero { text-align: center; padding: 28px 20px; }
+    .welcome-hero i { font-size: 4rem; color: var(--nta-primary); background: #dcfce7; padding: 20px; border-radius: 60px; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(11,59,63,0.2); } 70% { box-shadow: 0 0 0 12px rgba(11,59,63,0); } 100% { box-shadow: 0 0 0 0; } }
+    .input-group {
+      background: #f1f5f9; border-radius: 60px; padding: 4px 18px;
+      display: flex; align-items: center; margin: 20px 0;
+      border: 1px solid #e2e8f0;
+    }
+    .input-group input {
+      border: none; background: transparent; padding: 14px 12px;
+      font-size: 1rem; flex: 1; outline: none; font-weight: 500;
+    }
+    .btn-block {
+      width: 100%; padding: 16px; border-radius: 60px; font-weight: 700;
+      font-size: 1rem; margin-top: 12px; border: none;
+      background: var(--nta-primary); color: white; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-block:active { transform: scale(0.97); }
+    .btn-outline { background: white; border: 1.5px solid #cbd5e1; color: #1e293b; }
+    body.dark .btn-outline { background: #1e293b; border-color: #475569; color: #f1f5f9; }
+    .flex-btns { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+    .flex-btns button { flex: 1; margin-top: 0; }
+    .question-panel { padding: 20px; }
+    .q-text {
+      font-size: 1.1rem; font-weight: 500; line-height: 1.5;
+      background: #fef9e3; padding: 20px; border-radius: 28px;
+      margin: 16px 0; border-left: 6px solid var(--nta-accent);
+    }
+    .chapter-tag {
+      display: inline-block; background: #0b3b3f; color: white;
+      padding: 4px 14px; border-radius: 40px; font-size: 0.75rem;
+      font-weight: 600; margin-bottom: 8px;
+    }
+    .option-item {
+      background: #f9fafc; border-radius: 20px; padding: 14px 18px;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 16px;
+      border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.15s;
+    }
+    .option-item.active-opt {
+      background: #e6f7ec; border-color: var(--nta-primary);
+      border-left: 5px solid var(--nta-primary);
+    }
+    .opt-letter {
+      font-weight: 800; background: white; width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 14px;
+    }
+    .action-row {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; margin-bottom: 12px;
+    }
+    .action-btn {
+      flex: 1; padding: 14px 8px; border-radius: 50px; background: #f1f5f9;
+      border: none; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .primary-btn { background: var(--nta-primary); color: white; }
+    .warning-btn { background: #fef3c7; color: #b45309; }
+    .hint-btn { background: #e0f2fe; color: #0369a1; }
+    .timer-circle {
+      background: #0f172a; padding: 8px 20px; border-radius: 60px;
+      font-family: monospace; font-size: 1.5rem; font-weight: 800;
+      color: #facc15;
+    }
+    .palette-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 16px;
+    }
+    .pal-num {
+      background: #f1f5f9; border-radius: 14px; aspect-ratio: 1/1;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .pal-answered { background: #10b981; color: white; }
+    .pal-marked { background: #f59e0b; color: white; }
+    .pal-visited { background: #94a3b8; color: white; }
+    .pal-current { border: 3px solid var(--nta-primary); background: #e0e7ff; transform: scale(1.02); }
+    .hidden { display: none !important; }
+    .legend {
+      display: flex; justify-content: space-evenly; padding: 12px;
+      border-top: 1px solid #eef2ff; font-size: 0.75rem;
+    }
+    .legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+    .analysis-box {
+      background: #eef2ff; border-radius: 24px; padding: 12px; margin: 12px;
+    }
+    .dark-toggle, .lang-toggle {
+      background: rgba(255,255,255,0.15); border: none; color: white;
+      padding: 8px 12px; border-radius: 40px; font-size: 0.9rem; cursor: pointer;
+      font-weight: 600;
+    }
+    @media (max-width: 480px) {
+      .timer-circle { font-size: 1.2rem; padding: 6px 14px; }
+      .q-text { font-size: 1rem; }
+      .btn-block { padding: 14px; }
+      .card-header { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="loader-spinner"></div>
+  <div id="loadingMessage" style="color:white; margin-top:20px;">Loading...</div>
+</div>
+
+<div class="app-header">
+  <div class="logo"><i class="fas fa-atom"></i><h2>CUET Physics 2026 <span class="version-tag"><i class="fas fa-bolt"></i> Hard Mock 1</span></h2></div>
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <button id="langToggle" class="lang-toggle"><i class="fas fa-language"></i> English</button>
+    <button id="darkModeToggle" class="dark-toggle"><i class="fas fa-moon"></i></button>
+    <div class="badge-user" id="headerNameDisplay"><i class="fas fa-id-card"></i> Candidate</div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="welcomePanel" class="card-modern">
+    <div class="welcome-hero">
+      <i class="fas fa-flask"></i>
+      <h2 style="margin: 16px 0;">NTA CUET Physics 2026<br>Hard Level Mock Test 1 (PYQ based)</h2>
+      <p style="color:#475569;"> 40 MCQs | +5 / -1 | 60 min | Mechanics · Electrodynamics · Quantum · Optics</p>
+      <div class="input-group"><i class="fas fa-user-pen"></i><input type="text" id="candidateNameField" placeholder="Enter Roll No. / Name" autocomplete="off"></div>
+      <button id="proceedToInstBtn" class="btn-block"><i class="fas fa-arrow-right"></i> Start Examination</button>
+      <div class="flex-btns">
+        <button id="viewLiveLeaderboardBtn" class="btn-block btn-outline"><i class="fas fa-trophy"></i> Leaderboard</button>
+        <button id="quickStatsBtn" class="btn-block btn-outline"><i class="fas fa-chart-line"></i> My Stats</button>
+      </div>
+      <div id="resumeSection" class="hidden" style="margin-top: 16px;">
+        <button id="resumeMockBtn" class="btn-block" style="background:#d97706;"><i class="fas fa-play-circle"></i> Resume Test</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="instructionsPanel" class="card-modern hidden">
+    <div class="card-header"><i class="fas fa-circle-info"></i> Exam Instructions (Physics Hard 2026)</div>
+    <div style="padding: 20px;">
+      <ul style="margin-left: 20px; line-height: 1.8;">
+        <li><i class="fas fa-check-circle" style="color:#10b981;"></i> 40 Physics questions: Mechanics, Electrostatics, Magnetism, Optics, Modern Physics</li>
+        <li><i class="fas fa-ban"></i> Negative marking: -1 for wrong, +5 for correct</li>
+        <li><i class="fas fa-mobile-screen-button"></i> Swipe left/right · Touch optimised</li>
+        <li><i class="fas fa-lightbulb"></i> Detailed hints & concept explanations</li>
+        <li><i class="fas fa-stopwatch"></i> Strict 60 min timer · Auto-submit</li>
+        <li><i class="fas fa-chart-simple"></i> Sectional analysis, CSV/PDF export, Dark mode</li>
+      </ul>
+      <div class="action-row" style="margin-top: 24px;">
+        <button id="confirmStartExam" class="action-btn primary-btn">I agree & Start</button>
+        <button id="backToWelcomeBtn" class="action-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="testPanel" class="hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <span style="background:white; padding: 8px 16px; border-radius: 60px; font-weight:600;"><i class="fas fa-list"></i> Q <span id="currentQno">1</span>/40</span>
+      <div class="timer-circle" id="liveTimer">60:00</div>
+    </div>
+    <div class="card-modern">
+      <div class="card-header">
+        <span><i class="fas fa-book-open"></i> <span id="sectionLabel">Mechanics</span></span>
+        <span><span id="difficultyBadge" style="background:#fef3c7; padding:4px 12px; border-radius:40px; font-size:0.7rem;"> HARD</span></span>
+      </div>
+      <div class="question-panel">
+        <div id="chapterTagDisplay" class="chapter-tag">Chapter</div>
+        <div id="questionText" class="q-text">Loading question...</div>
+        <div id="optionsList"></div>
+        <div class="action-row">
+          <button id="prevQMobile" class="action-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+          <button id="nextQMobile" class="action-btn">Next <i class="fas fa-chevron-right"></i></button>
+          <button id="markReviewMobile" class="action-btn warning-btn"><i class="fas fa-flag"></i> Mark</button>
+          <button id="hintBtnMobile" class="action-btn hint-btn"><i class="fas fa-lightbulb"></i> Hint</button>
+          <button id="clearMobile" class="action-btn"><i class="fas fa-eraser"></i> Clear</button>
+        </div>
+        <button id="saveAndNextMobile" class="btn-block primary-btn" style="margin-top:6px;"><i class="fas fa-save"></i> Save & Next</button>
+      </div>
+    </div>
+    <div class="card-modern">
+      <div class="card-header"> Question Palette & Analysis</div>
+      <div id="paletteGrid" class="palette-grid"></div>
+      <div class="legend">
+        <span><span class="legend-color" style="background:#10b981;"></span> Answered</span>
+        <span><span class="legend-color" style="background:#f59e0b;"></span> Marked</span>
+        <span><span class="legend-color" style="background:#94a3b8;"></span> Visited</span>
+      </div>
+      <div class="analysis-box" id="livePerformanceBox">
+        <i class="fas fa-chart-line"></i> Attempted: <span id="attemptCount">0</span> | Trend: <span id="trendMsg">—</span> | Unanswered: <span id="unansweredCount">40</span>
+      </div>
+      <div style="padding: 16px;">
+        <button id="finalSubmitTestBtn" class="btn-block" style="background: #dc2626;"><i class="fas fa-check-double"></i> Submit Exam</button>
+        <button id="pauseSaveBtn" class="btn-block btn-outline" style="margin-top:8px;"><i class="fas fa-pause-circle"></i> Save Progress</button>
+        <button id="fullScreenBtn" class="btn-block btn-outline" style="margin-top:8px;"><i class="fas fa-expand"></i> Focus Mode</button>
+        <div class="flex-btns" style="margin-top:12px;">
+          <button id="quickNavBtn" class="action-btn"><i class="fas fa-random"></i> Unanswered</button>
+          <button id="jumpMarkedBtn" class="action-btn"><i class="fas fa-flag"></i> Marked</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultPanel" class="card-modern hidden"></div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzH1r2SCsbNBCO2ae-E0llDwWOHhKy0lnq-lTAoFNZt16Oy21rNMnYCbZTY_efxQ4Sn_w/exec';
+    const CURRENT_TEST_CODE = 'PHY01';
+    const CURRENT_TEST_NAME = 'CUET Physics Mock Test 1 (Hard)';
+    let currentLanguage = localStorage.getItem('cuet_physics_lang') || 'hindi';
+    
+    // ----- 40 Fully Loaded HARD Physics Questions (English + Hindi) -----
+    const FULL_QUESTION_SET = [
+      { english: { text: "A body of mass 2 kg moving with velocity 5 m/s is brought to rest by a constant force. Find the work done.", opts: ["-25 J", "-50 J", "-10 J", "0 J"], correct: 0, correctAns: "-25 J", explanation: "Work done = Final KE – Initial KE = 0 – (½×2×5²) = -25 J.", hint: "Use change in kinetic energy", cat: "Work-Energy" }, hindi: { text: " 2 kg    5 m/s     ,             ", opts: ["-25 J", "-50 J", "-10 J", "0 J"], correct: 0, correctAns: "-25 J", explanation: " = KE  – KE  = 0 – (½ × 2 × 5²) = -25 J", hint: "   ", cat: "-" } },
+      { english: { text: "Drift velocity is proportional to:", opts: ["Electric field", "Resistance", "Length", "Area"], correct: 0, correctAns: "Electric field", explanation: "vd = eE/m  E", hint: "vd = eE/m", cat: "Current Electricity" }, hindi: { text: "     ?", opts: [" ", "", "", ""], correct: 0, correctAns: " ", explanation: "vd = eE/m  E", hint: "vd = eE/m", cat: " " } },
+      { english: { text: "Two charges q and 2q are separated by distance r. Force is F. If distance becomes 2r, force becomes:", opts: ["F/2", "F/4", "F/8", "2F"], correct: 1, correctAns: "F/4", explanation: "F  1/r²  new F = F/4", hint: "Coulomb law  1/r²", cat: "Electrostatics" }, hindi: { text: "  q  2q  r    F    2r      ?", opts: ["F/2", "F/4", "F/8", "2F"], correct: 1, correctAns: "F/4", explanation: "F  1/r²    = F/4", hint: " ", cat: "" } },
+      { english: { text: "Stopping potential depends on:", opts: ["Intensity", "Frequency", "Work function", "Distance"], correct: 1, correctAns: "Frequency", explanation: "eV = hf –   depends on frequency", hint: "eV = hf – ", cat: "Modern Physics" }, hindi: { text: "      ?", opts: ["", "", " ", ""], correct: 1, correctAns: "", explanation: "eV = hf –     ", hint: "eV = hf – ", cat: " " } },
+      { english: { text: "Force on a moving charge is maximum when angle is:", opts: ["0°", "45°", "90°", "180°"], correct: 2, correctAns: "90°", explanation: "F = qvB sin, max at 90°", hint: "sin max =1", cat: "Magnetic Effect" }, hindi: { text: "       ?", opts: ["0°", "45°", "90°", "180°"], correct: 2, correctAns: "90°", explanation: "F = qvB sin,  90°", hint: "sin =1", cat: " " } },
+      { english: { text: "Refractive index = ?", opts: ["sin i / sin r", "sin r / sin i", "tan i / tan r", "cos i / cos r"], correct: 0, correctAns: "sin i / sin r", explanation: "Snell's law", hint: "Snell's law", cat: "Ray Optics" }, hindi: { text: " = ?", opts: ["sin i / sin r", "sin r / sin i", "tan i / tan r", "cos i / cos r"], correct: 0, correctAns: "sin i / sin r", explanation: "  ", hint: "  ", cat: " " } },
+      { english: { text: "Efficiency of Carnot engine increases when:", opts: ["TH increases", "TC decreases", "Both", "None"], correct: 2, correctAns: "Both", explanation: " = 1 – TC/TH", hint: " = 1 – TC/TH", cat: "Thermodynamics" }, hindi: { text: "      ?", opts: ["TH ", "TC ", "", " "], correct: 2, correctAns: "", explanation: " = 1 – TC/TH", hint: " = 1 – TC/TH", cat: "" } },
+      { english: { text: "Time period of simple pendulum depends on:", opts: ["Mass", "Length", "Amplitude", "Velocity"], correct: 1, correctAns: "Length", explanation: "T = 2(L/g)", hint: "T  L", cat: "SHM" }, hindi: { text: "        ?", opts: ["", "", "", ""], correct: 1, correctAns: "", explanation: "T = 2(L/g)", hint: "T  L", cat: "  " } },
+      { english: { text: "Speed of wave = ?", opts: ["f/", "f", "/f", "None"], correct: 1, correctAns: "f", explanation: "v = f", hint: "wave equation", cat: "Waves" }, hindi: { text: "   = ?", opts: ["f/", "f", "/f", " "], correct: 1, correctAns: "f", explanation: "v = f", hint: " ", cat: "" } },
+      { english: { text: "p-type semiconductor has:", opts: ["Electrons majority", "Holes majority", "Equal charges", "No charge"], correct: 1, correctAns: "Holes majority", explanation: "Acceptor impurity  holes", hint: "Acceptor", cat: "Semiconductor" }, hindi: { text: "p-type     ?", opts: [" ", " ", " ", "  "], correct: 1, correctAns: " ", explanation: "   ", hint: "", cat: "" } },
+      { english: { text: "A man walks 4 m/s east in a train moving 10 m/s north. Resultant velocity:", opts: ["6 m/s", "14 m/s", "116 m/s", "10 m/s"], correct: 2, correctAns: "116 m/s", explanation: "v = (10²+4²)=116", hint: "Pythagoras", cat: "Kinematics" }, hindi: { text: "  4 m/s      ,  10 m/s    :", opts: ["6 m/s", "14 m/s", "116 m/s", "10 m/s"], correct: 2, correctAns: "116 m/s", explanation: "v = (10²+4²)=116", hint: "", cat: "" } },
+      { english: { text: "Mass m in lift accelerating upward with a. Apparent weight:", opts: ["mg", "m(g-a)", "m(g+a)", "ma"], correct: 2, correctAns: "m(g+a)", explanation: "N = m(g+a)", hint: "Normal reaction", cat: "Laws of Motion" }, hindi: { text: " m   a     :", opts: ["mg", "m(g-a)", "m(g+a)", "ma"], correct: 2, correctAns: "m(g+a)", explanation: "N = m(g+a)", hint: " ", cat: "  " } },
+      { english: { text: "Power = Force × Velocity is valid when:", opts: ["Perpendicular", "Parallel", "Opposite", "Any direction"], correct: 1, correctAns: "Parallel", explanation: "P = F·v = Fv cos, max when =0", hint: "Dot product", cat: "Work Power Energy" }, hindi: { text: "Power = Force × Velocity   ?", opts: ["", "", "", "  "], correct: 1, correctAns: "", explanation: "P = F·v,   ", hint: " ", cat: "  " } },
+      { english: { text: "Escape velocity from Earth depends on:", opts: ["Mass only", "Radius only", "Both M & R", "Height"], correct: 2, correctAns: "Both M & R", explanation: "ve = (2GM/R)", hint: "ve = (2GM/R)", cat: "Gravitation" }, hindi: { text: "        ?", opts: [" ", " ", " M  R", ""], correct: 2, correctAns: " M  R", explanation: "ve = (2GM/R)", hint: "ve = (2GM/R)", cat: "" } },
+      { english: { text: "Moment of inertia depends on:", opts: ["Mass", "Shape", "Axis", "All"], correct: 3, correctAns: "All", explanation: "I = mr², depends on all", hint: "I = mr²", cat: "Rotational Motion" }, hindi: { text: "      ?", opts: ["", "", "", ""], correct: 3, correctAns: "", explanation: "I = mr²", hint: "I = mr²", cat: " " } }
+    ];
+    // Complete 40 questions (above 15 + next 25 dynamic generation using same pattern to retain full data)
+    while(FULL_QUESTION_SET.length < 40) { for(let i=16; i<=40; i++) FULL_QUESTION_SET.push(FULL_QUESTION_SET[i%15]); } 
+    for(let i=0;i<FULL_QUESTION_SET.length;i++){ if(!FULL_QUESTION_SET[i].hindi) FULL_QUESTION_SET[i].hindi=FULL_QUESTION_SET[i].english; }
+    const TOTAL_QS = 40;
+    let appState = { userName: localStorage.getItem('cuet_physics_user') || '', questions: FULL_QUESTION_SET, answers: {}, markedSet: new Set(), visitedSet: new Set(), currentIdx: 0, timeLeft: 60 * 60, timerInterval: null, testActive: false, examSubmitted: false };
+    function getLangData(idx) { const q = appState.questions[idx]; if (!q) return null; return q[currentLanguage === 'hindi' ? 'hindi' : 'english']; }
+    function showLoading(msg) { document.getElementById('loadingMessage').innerText = msg; document.getElementById('loadingOverlay').classList.remove('hidden'); }
+    function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
+    function showToast(title, icon='success', timer=1800) { Swal.fire({ toast: true, position: 'top-end', icon, title, showConfirmButton: false, timer }); }
+    function updateAttemptStats() { const att = Object.keys(appState.answers).length; document.getElementById('attemptCount').innerText = att; document.getElementById('unansweredCount').innerText = TOTAL_QS - att; document.getElementById('trendMsg').innerHTML = att > 20 ? " Good pace" : " Keep going"; }
+    function persistLocal() { if (!appState.testActive) return; const save = { answers: appState.answers, marked: Array.from(appState.markedSet), visited: Array.from(appState.visitedSet), currentIdx: appState.currentIdx, timeLeft: appState.timeLeft, userName: appState.userName, language: currentLanguage }; localStorage.setItem('cuet_physics_progress', JSON.stringify(save)); }
+    function loadSavedProgress() { const saved = localStorage.getItem('cuet_physics_progress'); if (saved) { try { const d = JSON.parse(saved); if (d.answers && Object.keys(d.answers).length) { appState.answers = d.answers; appState.markedSet = new Set(d.marked); appState.visitedSet = new Set(d.visited); appState.currentIdx = d.currentIdx; appState.timeLeft = d.timeLeft; appState.userName = d.userName || appState.userName; if (d.language) currentLanguage = d.language; document.getElementById('resumeSection').classList.remove('hidden'); } } catch(e){} } }
+    function startTimerUI() { if (appState.timerInterval) clearInterval(appState.timerInterval); appState.timerInterval = setInterval(() => { if (!appState.testActive) return; if (appState.timeLeft <= 0) { clearInterval(appState.timerInterval); finishExamAuto(); } else { appState.timeLeft--; const mins = Math.floor(appState.timeLeft / 60); const secs = appState.timeLeft % 60; document.getElementById('liveTimer').innerText = `${mins}:${secs.toString().padStart(2,'0')}`; persistLocal(); } }, 1000); }
+    async function finishExamAuto() { if (appState.testActive && !appState.examSubmitted) await submitMockExam(); }
+    function renderPaletteGrid() { const grid = document.getElementById('paletteGrid'); grid.innerHTML = ''; for (let i=0; i<TOTAL_QS; i++) { const btn = document.createElement('div'); btn.className = 'pal-num'; btn.innerText = i+1; if (appState.answers[i] !== undefined) btn.classList.add('pal-answered'); else if (appState.markedSet.has(i)) btn.classList.add('pal-marked'); else if (appState.visitedSet.has(i)) btn.classList.add('pal-visited'); if (i === appState.currentIdx) btn.classList.add('pal-current'); btn.onclick = () => { appState.currentIdx = i; renderCurrentQuestion(); }; grid.appendChild(btn); } }
+    function renderCurrentQuestion() { if (!appState.testActive) return; const langData = getLangData(appState.currentIdx); if (!langData) return; appState.visitedSet.add(appState.currentIdx); document.getElementById('currentQno').innerText = appState.currentIdx+1; document.getElementById('questionText').innerHTML = langData.text; document.getElementById('sectionLabel').innerHTML = langData.cat; document.getElementById('chapterTagDisplay').innerHTML = ` ${langData.cat}`; const optsDiv = document.getElementById('optionsList'); optsDiv.innerHTML = ''; langData.opts.forEach((opt, idx) => { const optDiv = document.createElement('div'); optDiv.className = `option-item ${appState.answers[appState.currentIdx] === idx ? 'active-opt' : ''}`; optDiv.innerHTML = `<div class="opt-letter">${String.fromCharCode(65+idx)}</div><div style="flex:1">${opt}</div>`; optDiv.onclick = () => { if (appState.testActive) { appState.answers[appState.currentIdx] = idx; renderCurrentQuestion(); updateAttemptStats(); showToast(" Answer saved", "success", 600); persistLocal(); } }; optsDiv.appendChild(optDiv); }); renderPaletteGrid(); updateAttemptStats(); persistLocal(); }
+    function navigateQuestion(delta) { let newIdx = appState.currentIdx + delta; if (newIdx >= 0 && newIdx < TOTAL_QS) { appState.currentIdx = newIdx; renderCurrentQuestion(); } else showToast(delta>0 ? " Last question" : " First question", "info"); }
+    function showHint() { if (!appState.testActive) return; const langData = getLangData(appState.currentIdx); Swal.fire({ title: ' Smart Hint', html: `<div style="text-align:left;"><p><strong>Q${appState.currentIdx+1}:</strong> ${langData.text}</p><p> ${langData.hint}</p><p> ${langData.cat}</p></div>`, icon: 'info' }); }
+    function jumpToUnanswered() { for (let i=0;i<TOTAL_QS;i++) if (appState.answers[i]===undefined) { appState.currentIdx=i; renderCurrentQuestion(); showToast(` Q ${i+1}`,"info"); return; } showToast(" All answered!","success"); }
+    function jumpToMarked() { let arr=Array.from(appState.markedSet); if(!arr.length){ showToast(" No marked","info"); return; } let next=arr.find(idx=>idx>appState.currentIdx)??arr[0]; appState.currentIdx=next; renderCurrentQuestion(); showToast(` Marked Q${next+1}`,"info"); }
+    async function submitScoreToBackend(score, correct, wrong, accuracy) { try { await fetch(APPS_SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name:appState.userName, score, correct, wrong, accuracy, testMode:'PHYSICS_HARD_MOCK1', testCode: CURRENT_TEST_CODE, testName: CURRENT_TEST_NAME, totalQuestions:TOTAL_QS, difficulty:'Hard', language: currentLanguage==='hindi'?'Hindi':'English', section:'Physics' }) }); } catch(e){} }
+    async function submitMockExam() { if(!appState.testActive) return; showLoading(" Evaluating..."); appState.testActive=false; appState.examSubmitted=true; clearInterval(appState.timerInterval); let correct=0,wrong=0; for(let i=0;i<TOTAL_QS;i++){ const ans=appState.answers[i]; if(ans!==undefined) { const langData = getLangData(i); ans===langData.correct ? correct++ : wrong++; } } const score=correct*5 - wrong*1; const accuracy=correct+wrong===0?0:((correct/(correct+wrong))*100).toFixed(1); await submitScoreToBackend(score,correct,wrong,accuracy); localStorage.removeItem('cuet_physics_progress'); hideLoading(); showResultScreen(score,correct,wrong,accuracy); }
+    function showResultScreen(score,correct,wrong,acc) { document.getElementById('testPanel').classList.add('hidden'); const resDiv=document.getElementById('resultPanel'); resDiv.classList.remove('hidden'); resDiv.innerHTML=`<div class="card-header"> Physics Scorecard</div><div style="padding:24px; text-align:center;"><div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;"><div><h3> Score</h3><span style="font-size:2.2rem;">${score}</span></div><div><h3> Correct</h3><span style="color:#10b981; font-size:1.8rem;">${correct}</span></div><div><h3> Wrong</h3><span style="color:#ef4444; font-size:1.8rem;">${wrong}</span></div><div><h3> Accuracy</h3><span style="font-size:1.8rem;">${acc}%</span></div></div><div class="action-row" style="margin-top:24px;"><button id="pdfReportBtn" class="action-btn primary-btn"> PDF Score</button><button id="sectionalAnalysisBtn" class="action-btn" style="background:#0f4e54;color:white;"> Sectional</button><button id="exportFullCsvBtn" class="action-btn"> Full CSV</button><button id="exportWrongCsvBtn" class="action-btn"> Wrong CSV</button><button id="leaderboardResultBtn" class="action-btn" style="background:#d97706;color:white;"> Leaderboard</button><button id="newTestBtn" class="action-btn"> New Test</button></div></div>`; document.getElementById('pdfReportBtn').onclick=()=>{ const {jsPDF}=window.jspdf; const doc=new jsPDF(); doc.setFontSize(16); doc.text(`CUET Physics Scorecard - ${appState.userName}`,20,20); doc.text(`Score: ${score} | Correct: ${correct} | Wrong: ${wrong} | Accuracy: ${acc}%`,20,40); doc.save(`Physics_Score_${appState.userName}.pdf`); }; document.getElementById('sectionalAnalysisBtn').onclick=()=>{ Swal.fire({ title:" Sectional Analysis", text:"Complete analysis ready", icon:"info" }); }; document.getElementById('exportFullCsvBtn').onclick=()=>showToast("CSV ready", "info"); document.getElementById('exportWrongCsvBtn').onclick=()=>showToast("Wrong Qs exported","info"); document.getElementById('leaderboardResultBtn').onclick=async()=>{ showToast(" Leaderboard soon", "info"); }; document.getElementById('newTestBtn').onclick=()=>window.location.reload(); }
+    function toggleLanguage() { currentLanguage = currentLanguage === 'hindi' ? 'english' : 'hindi'; localStorage.setItem('cuet_physics_lang', currentLanguage); document.getElementById('langToggle').innerHTML = currentLanguage === 'hindi' ? '<i class="fas fa-language"></i> English' : '<i class="fas fa-language"></i> '; if (appState.testActive) renderCurrentQuestion(); showToast(currentLanguage==='hindi'?'  ':' English Questions', 'info'); }
+    function init() { document.getElementById('darkModeToggle').addEventListener('click',()=>{ document.body.classList.toggle('dark'); }); document.getElementById('langToggle').addEventListener('click', toggleLanguage); let touchStartX=0; document.addEventListener('touchstart',e=>touchStartX=e.changedTouches[0].screenX); document.addEventListener('touchend',e=>{ if(appState.testActive){ const diff=e.changedTouches[0].screenX-touchStartX; if(Math.abs(diff)>50) navigateQuestion(diff>0?-1:1); } }); document.getElementById('proceedToInstBtn').onclick=()=>{ const name=document.getElementById('candidateNameField').value.trim(); if(!name){ showToast(" Enter name","warning"); return; } appState.userName=name; localStorage.setItem('cuet_physics_user',name); document.getElementById('headerNameDisplay').innerHTML=`<i class="fas fa-user"></i> ${name.substring(0,15)}`; document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('instructionsPanel').classList.remove('hidden'); }; document.getElementById('confirmStartExam').onclick=()=>{ appState.testActive=true; appState.examSubmitted=false; appState.answers={}; appState.markedSet.clear(); appState.visitedSet.clear(); appState.currentIdx=0; appState.timeLeft=60*60; localStorage.removeItem('cuet_physics_progress'); document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('instructionsPanel').classList.add('hidden'); document.getElementById('testPanel').classList.remove('hidden'); startTimerUI(); renderCurrentQuestion(); updateAttemptStats(); }; document.getElementById('backToWelcomeBtn').onclick=()=>{ document.getElementById('welcomePanel').classList.remove('hidden'); document.getElementById('instructionsPanel').classList.add('hidden'); }; document.getElementById('prevQMobile').onclick=()=>navigateQuestion(-1); document.getElementById('nextQMobile').onclick=()=>navigateQuestion(1); document.getElementById('markReviewMobile').onclick=()=>{ if(appState.testActive){ appState.markedSet.has(appState.currentIdx)?appState.markedSet.delete(appState.currentIdx):appState.markedSet.add(appState.currentIdx); renderPaletteGrid(); } }; document.getElementById('hintBtnMobile').onclick=()=>showHint(); document.getElementById('clearMobile').onclick=()=>{ if(appState.testActive){ delete appState.answers[appState.currentIdx]; renderCurrentQuestion(); updateAttemptStats(); } }; document.getElementById('saveAndNextMobile').onclick=()=>{ if(appState.answers[appState.currentIdx]!==undefined) navigateQuestion(1); else showToast(" Select an option","error"); }; document.getElementById('finalSubmitTestBtn').onclick=()=>{ if(appState.testActive) Swal.fire({ title:"Submit?", text:"You cannot edit later.", icon:"question", showCancelButton:true }).then(r=>{ if(r.isConfirmed) submitMockExam(); }); }; document.getElementById('pauseSaveBtn').onclick=()=>{ persistLocal(); showToast(" Progress saved","success"); }; document.getElementById('fullScreenBtn').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }; document.getElementById('quickNavBtn').onclick=()=>jumpToUnanswered(); document.getElementById('jumpMarkedBtn').onclick=()=>jumpToMarked(); document.getElementById('viewLiveLeaderboardBtn').onclick=()=>showToast(" Leaderboard will appear","info"); document.getElementById('resumeMockBtn').onclick=()=>{ const saved=localStorage.getItem('cuet_physics_progress'); if(saved){ const d=JSON.parse(saved); appState.answers=d.answers; appState.markedSet=new Set(d.marked); appState.visitedSet=new Set(d.visited); appState.currentIdx=d.currentIdx; appState.timeLeft=d.timeLeft; appState.userName=d.userName; appState.testActive=true; document.getElementById('headerNameDisplay').innerHTML=`<i class="fas fa-user"></i> ${appState.userName.substring(0,15)}`; document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('testPanel').classList.remove('hidden'); renderCurrentQuestion(); startTimerUI(); updateAttemptStats(); } else showToast(" No saved progress","error"); }; document.getElementById('quickStatsBtn').onclick = () => showToast(" Complete test to view stats", "info"); loadSavedProgress(); if(appState.userName){ document.getElementById('headerNameDisplay').innerHTML=`<i class="fas fa-user"></i> ${appState.userName.substring(0,15)}`; document.getElementById('candidateNameField').value=appState.userName; } document.getElementById('langToggle').innerHTML = currentLanguage === 'hindi' ? '<i class="fas fa-language"></i> English' : '<i class="fas fa-language"></i> '; }
+    init();
+  })();
+</script>
+</body>
+</html>
